@@ -30,10 +30,11 @@ class HomeController extends Controller
      */
     public function index()
     {
-        // Ambil semua produk untuk ditampilkan
+        // Blokir admin/manager dari halaman user
+        if (auth()->user()->role === 'admin' || auth()->user()->role === 'manager') {
+            return redirect()->route('dashboard');
+        }
         $products = Product::all();
-        
-        // Kirim ke view home.blade.php
         return view('home', compact('products'));
     }
 }

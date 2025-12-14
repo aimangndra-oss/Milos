@@ -1,13 +1,22 @@
 <?php
 
 namespace App\Http\Controllers;
-
 use Illuminate\Http\Request;
 use App\Models\Product;
 use Illuminate\Support\Facades\Storage;
 
 class ProductController extends Controller
 {
+    /**
+     * TAMPILKAN DETAIL PRODUK (User)
+     */
+    public function show($id)
+    {
+        $product = Product::findOrFail($id);
+        // Ambil review jika relasi ada, jika tidak, $reviews = collect([])
+        $reviews = method_exists($product, 'reviews') ? $product->reviews()->with('user')->latest()->get() : collect([]);
+        return view('products.show', compact('product', 'reviews'));
+    }
     /**
      * TAMPILKAN DAFTAR PRODUK (Halaman Admin)
      */

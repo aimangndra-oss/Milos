@@ -12,16 +12,17 @@
         
         {{-- BUTTON GROUP: Riwayat & Keranjang --}}
         <div class="d-flex gap-2">
-            {{-- Tombol Riwayat Pesanan (BARU) --}}
-            <a href="{{ route('orders.index') }}" class="btn btn-outline-primary">
-                <i class="bi bi-clock-history me-1"></i> Riwayat Pesanan
-            </a>
+            @if(Auth::user()->role === 'user')
+                {{-- Tombol Riwayat Pesanan (BARU) --}}
+                <a href="{{ route('orders.index') }}" class="btn btn-outline-primary">
+                    <i class="bi bi-clock-history me-1"></i> Riwayat Pesanan
+                </a>
 
-            {{-- Tombol Keranjang --}}
-            <a href="{{ route('cart.index') }}" class="btn btn-primary position-relative">
-                <i class="bi bi-cart-fill me-1"></i> Keranjang
-                {{-- Badge jumlah item (Optional logic jika ada variable count) --}}
-            </a>
+                {{-- Tombol Keranjang --}}
+                <a href="{{ route('cart.index') }}" class="btn btn-primary position-relative">
+                    <i class="bi bi-cart-fill me-1"></i> Keranjang
+                </a>
+            @endif
         </div>
     </div>
 
@@ -69,13 +70,14 @@
                     <p class="card-text text-muted small mb-3">
                         {{ Str::limit($product->deskripsi_produk, 45) }}
                     </p>
-                    
                     <div class="mt-auto">
                         <div class="d-flex justify-content-between align-items-center mb-3">
                             <span class="fw-bold text-primary fs-5">Rp {{ number_format($product->harga_produk, 0, ',', '.') }}</span>
-                            <small class="text-secondary" style="font-size: 0.8rem">Stok: {{ $product->stok_produk }}</small>
+                            @if(Auth::user()->role === 'user')
+                                <small class="text-secondary" style="font-size: 0.8rem">Stok: {{ $product->stok_produk }}</small>
+                            @endif
                         </div>
-                        
+                        @if(Auth::user()->role === 'user')
                         {{-- Form Add to Cart --}}
                         <form action="{{ route('keranjangs.add', $product->id) }}" method="POST">
                             @csrf
@@ -88,6 +90,7 @@
                                 @endif
                             </button>
                         </form>
+                        @endif
                     </div>
                 </div>
             </div>

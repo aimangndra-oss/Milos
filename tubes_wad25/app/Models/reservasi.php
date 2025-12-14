@@ -32,4 +32,15 @@ class Reservasi extends Model
     {
         return $this->belongsTo(User::class);
     }
+
+    // Helper badge status
+    public function statusBadge()
+    {
+        return match($this->status) {
+            'pending' => 'warning',
+            'confirmed' => 'success',
+            'rejected' => 'danger',
+            default => 'secondary',
+        };
+    }
 }

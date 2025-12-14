@@ -1,3 +1,4 @@
+
 <?php
 
 use Illuminate\Support\Facades\Route;
@@ -11,6 +12,10 @@ use App\Http\Controllers\KeranjangController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\PromoController;
 use App\Http\Controllers\StaffController;
+use App\Http\Controllers\VisiMisiController;
+use App\Http\Controllers\ProfileController;
+
+
 
 /*
 |--------------------------------------------------------------------------
@@ -29,36 +34,39 @@ Auth::routes();
 | ROUTE YANG BUTUH LOGIN (Semua User)
 |--------------------------------------------------------------------------
 */
-Route::middleware(['auth'])->group(function () {
-    
+Route::middleware(['auth', 'role:user'])->group(function () {
     // === DASHBOARD USER (Customer) ===
-    // Halaman belanja customer
     Route::get('/home', [HomeController::class, 'index'])->name('home');
     Route::get('/dashboard-user', [HomeController::class, 'index'])->name('dashboard_user');
-    
+
     // === KERANJANG (Cart) ===
     Route::get('/keranjang', [KeranjangController::class, 'index'])->name('cart.index');
     Route::post('/keranjang/add/{id}', [KeranjangController::class, 'add'])->name('keranjangs.add');
     Route::delete('/keranjang/{id}', [KeranjangController::class, 'destroy'])->name('keranjangs.remove');
     Route::post('/keranjang/update/{id}', [KeranjangController::class, 'updateQuantity'])->name('keranjang.update');
-    
+
     // === CHECKOUT ===
     Route::post('/checkout', [OrderController::class, 'checkout'])->name('checkout');
-    
+
     // === ORDERS (Riwayat Pesanan) ===
     Route::get('/orders', [OrderController::class, 'index'])->name('orders.index');
-    
-    // === RESERVASI ===
+
     // === RESERVASI (Customer) ===
     Route::get('/reservasi', [ReservationController::class, 'index'])->name('reservasi.index');
     Route::post('/reservasi', [ReservationController::class, 'store'])->name('reservasi.store');
     Route::get('/reservasi/history', [ReservationController::class, 'history'])->name('reservasi.history');
-    
-    
+
     // === REVIEW ===
     Route::get('/reviews/create/{product_id}', [ReviewController::class, 'create'])->name('reviews.create');
     Route::post('/reviews', [ReviewController::class, 'store'])->name('reviews.store');
-    
+
+    // === PROFILE USER ===
+    Route::get('/profile', [ProfileController::class, 'show'])->name('profile.show');
+    Route::get('/profile/edit', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::post('/profile/update', [ProfileController::class, 'update'])->name('profile.update');
+
+    // Detail Produk (User)
+    Route::get('/products/{id}', [App\Http\Controllers\ProductController::class, 'show'])->name('products.show');
 });
 
 /*
@@ -106,3 +114,6 @@ Route::middleware(['auth', 'IsManager'])->group(function () {
     Route::post('/staff', [StaffController::class, 'store'])->name('staff.store');
     Route::delete('/staff/{id}', [StaffController::class, 'destroy'])->name('staff.destroy');
 });
+
+// === VISI MISI ===
+Route::resource('visimisi', VisiMisiController::class);

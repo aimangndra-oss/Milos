@@ -39,7 +39,9 @@
                             <th class="py-3">Nama Produk</th>
                             <th class="py-3">Kategori</th>
                             <th class="py-3">Harga</th>
-                            <th class="py-3">Stok</th>
+                            @if(Auth::check() && (Auth::user()->role === 'admin' || Auth::user()->role === 'manager'))
+                                <th class="py-3">Stok</th>
+                            @endif
                             <th class="text-end pe-4 py-3">Aksi</th>
                         </tr>
                     </thead>
@@ -65,9 +67,11 @@
                             </td>
                             <td>Rp {{ number_format($product->harga_produk, 0, ',', '.') }}</td>
                             <td>
-                                <span class="badge {{ $product->stok_produk > 10 ? 'bg-success' : 'bg-danger' }}">
-                                    {{ $product->stok_produk }} pcs
-                                </span>
+                                @if(Auth::check() && (Auth::user()->role === 'admin' || Auth::user()->role === 'manager'))
+                                    <span class="badge {{ $product->stok_produk > 10 ? 'bg-success' : 'bg-danger' }}">
+                                        {{ $product->stok_produk }} pcs
+                                    </span>
+                                @endif
                             </td>
                             <td class="text-end pe-4">
                                 <div class="d-flex gap-2 justify-content-end">

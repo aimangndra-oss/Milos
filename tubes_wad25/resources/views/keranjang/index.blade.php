@@ -5,9 +5,14 @@
     
     {{-- HEADER --}}
     <div class="row mb-4">
-        <div class="col-12">
-            <h2 class="fw-bold text-dark mb-1">Keranjang Belanja 🛒</h2>
-            <p class="text-muted">Periksa item Anda sebelum melanjutkan ke pembayaran.</p>
+        <div class="col-12 d-flex justify-content-between align-items-center">
+            <div>
+                <h2 class="fw-bold text-dark mb-1">Keranjang Belanja 🛒</h2>
+                <p class="text-muted">Periksa item Anda sebelum melanjutkan ke pembayaran.</p>
+            </div>
+            <a href="{{ route('home') }}" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left"></i> Kembali ke Menu
+            </a>
         </div>
     </div>
 
@@ -138,8 +143,8 @@
             </div>
             
             <div class="mt-3">
-                <a href="{{ route('dashboard_user') }}" class="text-decoration-none text-muted">
-                    <i class="bi bi-arrow-left"></i> Kembali ke Menu Utama
+                <a href="{{ route('home') }}" class="text-decoration-none text-muted">
+                    <i class="bi bi-arrow-left"></i> Kembali ke Home
                 </a>
             </div>
         </div>

@@ -39,9 +39,15 @@
     {{-- NAVBAR --}}
     <nav class="navbar navbar-expand-md navbar-light bg-white shadow-sm fixed-top">
         <div class="container">
-            <a class="navbar-brand text-primary" href="{{ route('home') }}">
-                <i class="bi bi-cup-hot-fill"></i> LAWSON CAFE
-            </a>
+            @if(Auth::check() && (Auth::user()->role === 'admin' || Auth::user()->role === 'manager'))
+                <a class="navbar-brand text-primary" href="{{ route('dashboard') }}">
+                    <i class="bi bi-cup-hot-fill"></i> ADMIN CAFE
+                </a>
+            @else
+                <a class="navbar-brand text-primary" href="{{ route('home') }}">
+                    <i class="bi bi-cup-hot-fill"></i> LAWSON CAFE
+                </a>
+            @endif
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent">
                 <span class="navbar-toggler-icon"></span>
             </button>
@@ -55,8 +61,19 @@
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="{{ route('reservasi.index') }}">
-                            <i class="bi bi-calendar-check"></i> Reservasi
+                        @if(Auth::check() && (Auth::user()->role === 'admin' || Auth::user()->role === 'manager'))
+                            <a class="nav-link" href="{{ route('reservasi.admin') }}">
+                                <i class="bi bi-calendar-check"></i> Reservasi
+                            </a>
+                        @else
+                            <a class="nav-link" href="{{ route('reservasi.index') }}">
+                                <i class="bi bi-calendar-check"></i> Reservasi
+                            </a>
+                        @endif
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ route('visimisi.index') }}">
+                            <i class="bi bi-flag"></i> Visi dan Misi Coffee
                         </a>
                     </li>
                 </ul>
@@ -80,7 +97,9 @@
                                role="button" 
                                data-bs-toggle="dropdown" 
                                aria-expanded="false">
-                                <i class="bi bi-person-circle"></i> {{ Auth::user()->name }}
+                                  <img src="{{ Auth::user()->avatar ? asset('storage/' . Auth::user()->avatar) : 'https://ui-avatars.com/api/?name='.urlencode(Auth::user()->name).'&background=0D6EFD&color=fff' }}" 
+                                      alt="Avatar" class="rounded-circle me-2" style="width: 32px; height: 32px; object-fit: cover;"> 
+                                  {{ Auth::user()->name }}
                             </a>
 
                             {{-- ========== ISI DROPDOWN (INI YANG PENTING!) ========== --}}
@@ -94,6 +113,12 @@
                                 {{-- 2. RIWAYAT RESERVASI (BARU DITAMBAHKAN!) --}}
                                 <a class="dropdown-item" href="{{ route('reservasi.history') }}">
                                     <i class="bi bi-calendar-check text-success"></i> Riwayat Reservasi
+                                </a>
+
+
+                                {{-- EDIT PROFILE --}}
+                                <a class="dropdown-item" href="{{ route('profile.edit') }}">
+                                    <i class="bi bi-person-lines-fill text-info"></i> Edit Profile
                                 </a>
 
                                 {{-- GARIS PEMISAH --}}

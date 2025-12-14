@@ -1,3 +1,6 @@
+    <a href="{{ route('dashboard') }}" class="btn btn-outline-secondary mb-3">
+        <i class="bi bi-arrow-left"></i> Kembali ke Dashboard
+    </a>
 @extends('layouts.app')
 
 @section('content')

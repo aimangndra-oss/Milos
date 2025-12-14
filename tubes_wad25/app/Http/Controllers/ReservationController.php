@@ -54,8 +54,8 @@ class ReservationController extends Controller
                 ->with('error', 'Maaf, cafe buka jam 08:00 - 22:00 WIB.');
         }
 
-        // 3. SIMPAN KE DATABASE
-        Reservasi::create([
+        // 3. SIMPAN KE DATABASE DENGAN LOGGING
+        \Log::info('Mencoba menyimpan reservasi', [
             'user_id' => Auth::id(),
             'nama_pemesan' => $request->nama_pemesan,
             'no_hp' => $request->no_hp,
@@ -66,9 +66,28 @@ class ReservationController extends Controller
             'status' => 'pending'
         ]);
 
-        // 4. REDIRECT DENGAN PESAN SUKSES
-        return redirect()->route('reservasi.index')
-            ->with('success', 'Reservasi berhasil dikirim! Kami akan menghubungi Anda segera.');
+        $reservasi = Reservasi::create([
+            'user_id' => Auth::id(),
+            'nama_pemesan' => $request->nama_pemesan,
+            'no_hp' => $request->no_hp,
+            'tanggal_reservasi' => $request->tanggal_reservasi,
+            'jam_reservasi' => $request->jam_reservasi,
+            'jumlah_orang' => $request->jumlah_orang,
+            'catatan' => $request->catatan,
+            'status' => 'pending'
+        ]);
+
+        if ($reservasi) {
+            \Log::info('Reservasi berhasil disimpan', ['id' => $reservasi->id]);
+            // 4. REDIRECT DENGAN PESAN SUKSES
+            return redirect()->route('reservasi.index')
+                ->with('success', 'Reservasi berhasil dikirim! Kami akan menghubungi Anda segera.');
+        } else {
+            \Log::error('Reservasi gagal disimpan');
+            return redirect()->back()
+                ->withInput()
+                ->with('error', 'Terjadi kesalahan saat menyimpan reservasi. Silakan coba lagi.');
+        }
     }
 
     /**
@@ -77,7 +96,7 @@ class ReservationController extends Controller
      */
     public function adminIndex()
     {
-        // Ambil semua reservasi, urutkan terbaru
+        // Ambil SEMUA reservasi beserta relasi user
         $reservasis = Reservasi::with('user')
             ->orderBy('tanggal_reservasi', 'desc')
             ->orderBy('jam_reservasi', 'desc')
