@@ -1,79 +1,109 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="container">
-
-    {{-- Filter Kategori --}}
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <h5 class="fw-bold m-0"><i class="bi bi-grid"></i> Menu Kami</h5>
-        <div class="btn-group btn-group-sm">
-            <a href="{{ route('home') }}" class="btn btn-outline-secondary {{ !request('category') ? 'active' : '' }}">All</a>
-            <a href="{{ route('home', ['category' => 'coffee']) }}" class="btn btn-outline-secondary {{ request('category') == 'coffee' ? 'active' : '' }}">Coffee</a>
-            <a href="{{ route('home', ['category' => 'food']) }}" class="btn btn-outline-secondary {{ request('category') == 'food' ? 'active' : '' }}">Food</a>
+<div class="container py-4">
+    
+    {{-- HEADER --}}
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold text-dark">Kelola Menu Produk</h2>
+            <p class="text-muted mb-0">Tambah, edit, atau hapus produk di sini.</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="{{ route('dashboard') }}" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left"></i> Dashboard
+            </a>
+            <a href="{{ route('products.create') }}" class="btn btn-primary">
+                <i class="bi bi-plus-circle"></i> Tambah Produk
+            </a>
         </div>
     </div>
 
-    {{-- GRID PRODUK (STYLE LAWSON) --}}
-    <div class="row row-cols-2 row-cols-md-4 row-cols-lg-5 g-2 g-md-3">
-        @forelse($products as $product)
-        <div class="col">
-            <div class="card h-100 border-0 shadow-sm" style="border-radius: 10px; overflow: hidden;">
-                
-                {{-- Gambar Kotak --}}
-                <div class="position-relative bg-light" style="padding-top: 100%;"> 
-                    <img src="{{ $product->foto_produk ? asset('storage/' . $product->foto_produk) : 'https://placehold.co/300' }}" 
-                         class="position-absolute top-0 start-0 w-100 h-100" 
-                         alt="{{ $product->nama_produk }}" 
-                         style="object-fit: cover;">
-                    
-                    {{-- Badge Kategori --}}
-                    <span class="position-absolute top-0 start-0 badge bg-dark opacity-75 m-2" style="font-size: 10px;">
-                        {{ $product->kategori }}
-                    </span>
-                </div>
+    {{-- ALERT --}}
+    @if(session('success'))
+        <div class="alert alert-success alert-dismissible fade show shadow-sm">
+            <i class="bi bi-check-circle-fill me-2"></i> {{ session('success') }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    @endif
 
-                <div class="card-body p-2 d-flex flex-column">
-                    {{-- Nama --}}
-                    <h6 class="card-title fw-bold text-dark mb-1 text-truncate" style="font-size: 14px;">
-                        {{ $product->nama_produk }}
-                    </h6>
-                    
-                    {{-- Harga --}}
-                    <div class="mb-2">
-                        <span class="text-primary fw-bold" style="font-size: 14px;">
-                            Rp {{ number_format($product->harga, 0, ',', '.') }}
-                        </span>
-                    </div>
-
-                    {{-- Tombol Beli --}}
-                    <div class="mt-auto">
-                        @auth
-                            <form action="{{ route('cart.add') }}" method="POST">
-                                @csrf
-                                <input type="hidden" name="product_id" value="{{ $product->id }}">
-                                <button type="submit" class="btn btn-primary w-100 btn-sm fw-bold" style="font-size: 12px;">
-                                    + Pesan
-                                </button>
-                            </form>
-                        @else
-                            <a href="{{ route('login') }}" class="btn btn-outline-secondary w-100 btn-sm" style="font-size: 12px;">
-                                + Beli
-                            </a>
-                        @endauth
-                    </div>
-                </div>
+    {{-- TABEL PRODUK --}}
+    <div class="card shadow-sm border-0">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="bg-light">
+                        <tr>
+                            <th class="ps-4 py-3">No</th>
+                            <th class="py-3">Foto</th>
+                            <th class="py-3">Nama Produk</th>
+                            <th class="py-3">Kategori</th>
+                            <th class="py-3">Harga</th>
+                            <th class="py-3">Stok</th>
+                            <th class="text-end pe-4 py-3">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @forelse($products as $product)
+                        <tr>
+                            <td class="ps-4">{{ $loop->iteration }}</td>
+                            <td>
+                                @if($product->foto_produk)
+                                    <img src="{{ asset('storage/' . $product->foto_produk) }}" 
+                                         class="rounded shadow-sm" 
+                                         style="width: 60px; height: 60px; object-fit: cover;">
+                                @else
+                                    <div class="bg-secondary rounded d-flex align-items-center justify-content-center text-white" 
+                                         style="width: 60px; height: 60px;">
+                                        <i class="bi bi-image"></i>
+                                    </div>
+                                @endif
+                            </td>
+                            <td class="fw-bold">{{ $product->nama_produk }}</td>
+                            <td>
+                                <span class="badge bg-info">{{ ucfirst($product->kategori_produk) }}</span>
+                            </td>
+                            <td>Rp {{ number_format($product->harga_produk, 0, ',', '.') }}</td>
+                            <td>
+                                <span class="badge {{ $product->stok_produk > 10 ? 'bg-success' : 'bg-danger' }}">
+                                    {{ $product->stok_produk }} pcs
+                                </span>
+                            </td>
+                            <td class="text-end pe-4">
+                                <div class="d-flex gap-2 justify-content-end">
+                                    <a href="{{ route('products.edit', $product->id) }}" 
+                                       class="btn btn-sm btn-warning">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    <form action="{{ route('products.destroy', $product->id) }}" 
+                                          method="POST" 
+                                          onsubmit="return confirm('Yakin ingin menghapus produk ini?');">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="btn btn-sm btn-danger">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        @empty
+                        <tr>
+                            <td colspan="7" class="text-center py-5 text-muted">
+                                <i class="bi bi-inbox fs-1 d-block mb-2"></i>
+                                Belum ada produk. Klik tombol "Tambah Produk" untuk memulai.
+                            </td>
+                        </tr>
+                        @endforelse
+                    </tbody>
+                </table>
             </div>
         </div>
-        @empty
-        <div class="col-12 text-center py-5 text-muted">
-            <p>Produk tidak ditemukan.</p>
-        </div>
-        @endforelse
     </div>
 
-    {{-- Pagination --}}
+    {{-- PAGINATION --}}
     <div class="mt-4 d-flex justify-content-center">
-        {{ $products->withQueryString()->links('pagination::bootstrap-5') }}
+        {{ $products->links() }}
     </div>
 
 </div>

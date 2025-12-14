@@ -28,7 +28,7 @@ class DatabaseSeeder extends Seeder
         User::create([
             'name' => 'admin cafe',
             'email' => 'admin@cafe.com',
-            'password' => Hash::make('admintelyucoffe'),
+            'password' => Hash::make('admin'),
             'role' => 'admin',
         ]);
     }

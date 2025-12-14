@@ -28,7 +28,7 @@ class PromoController extends Controller
         $request->validate([
             'judul_promo' => 'required|string|max:255|unique:promos',
             'deskripsi_promo' => 'required',
-            'gambar_promo' => 'required|image|mimes:jpeg,png,jpg|max:2048', // Wajib gambar
+            'gambar_promo' => 'required|image|mimes:jpeg,png,jpg|max:2048',
             'diskon_persen' => 'required|numeric|min:0|max:100',
             'tanggal_mulai' => 'required|date',
             'tanggal_berakhir' => 'required|date|after_or_equal:tanggal_mulai',

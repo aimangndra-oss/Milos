@@ -7,7 +7,7 @@
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
             <h2 class="fw-bold text-dark">Halo, {{ Auth::user()->name }}! 👋</h2>
-            <p class="text-muted mb-0">Mau makan apa hari ini?</p>
+            <p class="text-muted mb-0">Mau pesan apa hari ini?</p>
         </div>
         
         {{-- BUTTON GROUP: Riwayat & Keranjang --}}

@@ -2,61 +2,107 @@
 
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Auth;
-use App\Models\Product;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\ReservationController;
 use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\KeranjangController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\PromoController;
+use App\Http\Controllers\StaffController;
 
 /*
 |--------------------------------------------------------------------------
-| Web Routes
+| ROUTE HALAMAN PUBLIK (Tanpa Login)
 |--------------------------------------------------------------------------
 */
 
-// 1. HALAMAN DEPAN (Landing Page)
-// 1. HALAMAN DEPAN
-Route::get('/', function () {
-    // Ambil data produk dari database
-    $products = Product::all(); 
-    
-    // Kirim data 'promos' DAN 'products' ke view
-    return view('welcome', [
-        'promos' => [],
-        'products' => $products 
-    ]);
-});
+// 1.    PAGE (Halaman Depan)
+Route::get('/', [HomeController::class, 'landingPage'])->name('landing');
 
-// 2. HALAMAN MENU (Produk)
-Route::get('/products', [ProductController::class, 'index'])->name('products.index');
-
-// 3. AUTH (Login/Register)
+// 2. AUTH ROUTES (Login, Register, dll) - Laravel bawaan
 Auth::routes();
 
-// 4. DASHBOARD & HOME
-// Kita buat dua jalur ke HomeController agar 'dashboard_user' tidak error
-Route::get('/home', [HomeController::class, 'index'])->name('home');
-Route::get('/dashboard', [HomeController::class, 'index'])->name('dashboard_user'); // <-- INI BARIS PENYELAMAT ERROR ANDA
-
-// 5. FITUR MEMBER (Harus Login)
+/*
+|--------------------------------------------------------------------------
+| ROUTE YANG BUTUH LOGIN (Semua User)
+|--------------------------------------------------------------------------
+*/
 Route::middleware(['auth'])->group(function () {
     
-    // Order / Pesanan
+    // === DASHBOARD USER (Customer) ===
+    // Halaman belanja customer
+    Route::get('/home', [HomeController::class, 'index'])->name('home');
+    Route::get('/dashboard-user', [HomeController::class, 'index'])->name('dashboard_user');
+    
+    // === KERANJANG (Cart) ===
+    Route::get('/keranjang', [KeranjangController::class, 'index'])->name('cart.index');
+    Route::post('/keranjang/add/{id}', [KeranjangController::class, 'add'])->name('keranjangs.add');
+    Route::delete('/keranjang/{id}', [KeranjangController::class, 'destroy'])->name('keranjangs.remove');
+    Route::post('/keranjang/update/{id}', [KeranjangController::class, 'updateQuantity'])->name('keranjang.update');
+    
+    // === CHECKOUT ===
+    Route::post('/checkout', [OrderController::class, 'checkout'])->name('checkout');
+    
+    // === ORDERS (Riwayat Pesanan) ===
     Route::get('/orders', [OrderController::class, 'index'])->name('orders.index');
-    Route::post('/orders/{id}/status', [OrderController::class, 'updateStatus'])->name('orders.updateStatus');
     
-    // Keranjang
-    Route::get('/cart', [KeranjangController::class, 'index'])->name('cart.index');
-    Route::post('/cart/add', [KeranjangController::class, 'addToCart'])->name('cart.add');
-    Route::delete('/cart/{id}', [KeranjangController::class, 'destroy'])->name('cart.destroy');
-    
-    // Reservasi
+    // === RESERVASI ===
+    // === RESERVASI (Customer) ===
     Route::get('/reservasi', [ReservationController::class, 'index'])->name('reservasi.index');
     Route::post('/reservasi', [ReservationController::class, 'store'])->name('reservasi.store');
+    Route::get('/reservasi/history', [ReservationController::class, 'history'])->name('reservasi.history');
     
-    // Review
-    Route::get('/reviews/{product_id}', [ReviewController::class, 'create'])->name('reviews.create');
+    
+    // === REVIEW ===
+    Route::get('/reviews/create/{product_id}', [ReviewController::class, 'create'])->name('reviews.create');
     Route::post('/reviews', [ReviewController::class, 'store'])->name('reviews.store');
+    
+});
+
+/*
+|--------------------------------------------------------------------------
+| ROUTE KHUSUS ADMIN & MANAGER
+|--------------------------------------------------------------------------
+*/
+Route::middleware(['auth', 'Admin'])->group(function () {
+    
+    // === DASHBOARD ADMIN/MANAGER ===
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+    
+    // === PRODUCTS (Kelola Menu) ===
+    Route::get('/products', [ProductController::class, 'index'])->name('products.index');
+    Route::get('/products/create', [ProductController::class, 'create'])->name('products.create');
+    Route::post('/products', [ProductController::class, 'store'])->name('products.store');
+    Route::get('/products/{id}/edit', [ProductController::class, 'edit'])->name('products.edit');
+    Route::put('/products/{id}', [ProductController::class, 'update'])->name('products.update');
+    Route::delete('/products/{id}', [ProductController::class, 'destroy'])->name('products.destroy');
+    
+    // === ORDERS MANAGEMENT (Update Status) ===
+    Route::post('/orders/{id}/update-status', [OrderController::class, 'updateStatus'])->name('orders.updateStatus');
+    
+    // === PROMO MANAGEMENT ===
+    Route::get('/promos', [PromoController::class, 'index'])->name('promos.index');
+    Route::get('/promos/create', [PromoController::class, 'create'])->name('promos.create');
+    Route::post('/promos', [PromoController::class, 'store'])->name('promos.store');
+    Route::delete('/promos/{id}', [PromoController::class, 'destroy'])->name('promos.destroy');
+
+
+    // === RESERVATION MANAGEMENT ===
+    Route::get('/reservasi/admin', [ReservationController::class, 'adminIndex'])->name('reservasi.admin');
+    Route::post('/reservasi/{id}/update-status', [ReservationController::class, 'updateStatus'])->name('reservasi.updateStatus');
+    
+});
+
+/*
+|--------------------------------------------------------------------------
+| ROUTE KHUSUS MANAGER (Kelola Staff)
+|--------------------------------------------------------------------------
+*/
+Route::middleware(['auth', 'IsManager'])->group(function () {
+    Route::get('/staff', [StaffController::class, 'index'])->name('staff.index');
+    Route::get('/staff/create', [StaffController::class, 'create'])->name('staff.create');
+    Route::post('/staff', [StaffController::class, 'store'])->name('staff.store');
+    Route::delete('/staff/{id}', [StaffController::class, 'destroy'])->name('staff.destroy');
 });

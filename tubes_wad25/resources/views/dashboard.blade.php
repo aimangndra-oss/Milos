@@ -55,7 +55,21 @@
             </div>
         </div>
 
-        {{-- 4. Kartu Kelola Staff (Hanya Manager) --}}
+        {{-- 4. Kartu Manajemen Reservasi --}}
+        <div class="col-md-4">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-body text-center p-5">
+                    <div class="mb-3 text-info">
+                        <i class="bi bi-calendar-check-fill" style="font-size: 2.5rem;"></i>
+                    </div>
+                    <h5 class="card-title fw-bold">Kelola Reservasi</h5>
+                    <p class="card-text text-muted small">Cek booking meja pelanggan.</p>
+                    <a href="{{ route('reservasi.admin') }}" class="btn btn-info w-100 rounded-pill text-white">Lihat Reservasi</a>
+                </div>
+            </div>
+        </div>
+
+        {{-- 5. Kartu Kelola Staff (Hanya Manager) --}}
         @if(Auth::user()->role === 'manager')
         <div class="col-md-4">
             <div class="card shadow-sm border-0 h-100">

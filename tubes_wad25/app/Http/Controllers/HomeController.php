@@ -4,25 +4,36 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\Product;
-use App\Models\promo;
+use App\Models\Promo;
 
 class HomeController extends Controller
 {
-    
-    public function index()
-    {
-        // Ini halaman Dashboard User (Bukan halaman depan toko)
-        // Mungkin tampilkan history pesanan user di sini?
-        $products = \App\Models\Product::all();
-        return view('home',compact('products')); 
-    }
-    
-    // Pindahkan logika halaman depan toko ke sini (tanpa Auth)
+    /**
+     * HALAMAN LANDING (Customer belum login)
+     * Route: /
+     */
     public function landingPage()
     {
-        $products = \App\Models\Product::all();
-
-        $promos = \App\Models\Promo::whereDate('tanggal_berakhir', '>=', now())->get();
-        return view('welcome', compact('products', 'promos')); // View 'welcome' adalah tampilan ala Lawson
+        // Ambil semua produk
+        $products = Product::all();
+        
+        // Ambil promo yang masih aktif
+        $promos = Promo::whereDate('tanggal_berakhir', '>=', now())->get();
+        
+        // Kirim ke view welcome.blade.php
+        return view('welcome', compact('products', 'promos'));
+    }
+    
+    /**
+     * HALAMAN DASHBOARD USER (Customer sudah login)
+     * Route: /home atau /dashboard-user
+     */
+    public function index()
+    {
+        // Ambil semua produk untuk ditampilkan
+        $products = Product::all();
+        
+        // Kirim ke view home.blade.php
+        return view('home', compact('products'));
     }
 }

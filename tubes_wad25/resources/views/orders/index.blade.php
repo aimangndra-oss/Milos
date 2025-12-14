@@ -29,7 +29,6 @@
                     // Cek apakah user sudah pernah review produk ini (TANPA cek order_id)
                 $alreadyReviewed = \App\Models\Review::where('user_id', Auth::id())
                         ->where('product_id', $item->product_id)
-                        // ->where('order_id', $order->id)  <-- HAPUS ATAU KOMENTARI BARIS INI
                         ->exists();
                 @endphp
 
