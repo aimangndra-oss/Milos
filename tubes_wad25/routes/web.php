@@ -91,8 +91,8 @@ Route::middleware(['auth', 'Admin'])->group(function () {
 
     // === RESERVATION MANAGEMENT ===
     Route::get('/reservasi/admin', [ReservationController::class, 'adminIndex'])->name('reservasi.admin');
-    Route::post('/reservasi/{id}/update-status', [ReservationController::class, 'updateStatus'])->name('reservasi.updateStatus');
-    
+    Route::patch('/reservasi/{id}/status', [ReservationController::class, 'updateStatus'])->name('reservasi.updateStatus');
+    Route::delete('/reservasi/{id}', [ReservationController::class, 'destroy'])->name('reservasi.destroy');
 });
 
 /*

@@ -106,6 +106,15 @@ class ReservationController extends Controller
             ->with('success', 'Status reservasi berhasil diupdate!');
     }
 
+    public function destroy($id)
+    {
+        $reservasi = Reservasi::findOrFail($id);
+        $reservasi->delete();
+
+        return redirect()->route('reservasi.admin')
+            ->with('success', 'Reservasi berhasil dihapus!');
+    }
+
     /**
      * RIWAYAT RESERVASI USER (Customer)
      * Route: GET /reservasi/history

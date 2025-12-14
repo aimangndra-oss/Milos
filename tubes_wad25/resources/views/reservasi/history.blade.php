@@ -23,15 +23,15 @@
                 <div class="position-absolute top-0 end-0 m-3">
                     @if($reservasi->status == 'confirmed')
                         <span class="badge bg-success px-3 py-2">
-                            <i class="bi bi-check-circle-fill"></i> Dikonfirmasi
+                            <i class="bi bi-check-circle-fill"></i> Confirmed
                         </span>
                     @elseif($reservasi->status == 'cancelled')
                         <span class="badge bg-danger px-3 py-2">
-                            <i class="bi bi-x-circle-fill"></i> Dibatalkan
+                            <i class="bi bi-x-circle-fill"></i> Cancelled
                         </span>
                     @else
                         <span class="badge bg-warning text-dark px-3 py-2">
-                            <i class="bi bi-clock-fill"></i> Menunggu
+                            <i class="bi bi-clock-fill"></i> Pending
                         </span>
                     @endif
                 </div>
